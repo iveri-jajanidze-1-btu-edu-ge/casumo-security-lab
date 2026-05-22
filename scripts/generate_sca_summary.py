@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-LAB_ROOT = Path.home() / "casumo-security-lab"
+LAB_ROOT = Path(__file__).resolve().parents[1]
 SCANS_DIR = LAB_ROOT / "scans"
 REPORTS_DIR = LAB_ROOT / "reports"
 

@@ -1,6 +1,6 @@
 # SCA / Dependency Scan Summary
 
-Generated at: 2026-05-21 23:51:23
+Generated at: 2026-05-22 00:45:42
 
 ## Purpose
 

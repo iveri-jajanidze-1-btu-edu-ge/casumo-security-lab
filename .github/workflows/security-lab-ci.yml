@@ -29,6 +29,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest black semgrep detect-secrets
 
+      - name: Create output directories
+        run: mkdir -p reports scans
+
       - name: Install vulnerable API dependencies
         working-directory: vulnerable-api
         run: npm install
