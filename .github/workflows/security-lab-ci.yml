@@ -1,0 +1,89 @@
+name: Security Lab CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  security-lab-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest black semgrep detect-secrets
+
+      - name: Install vulnerable API dependencies
+        working-directory: vulnerable-api
+        run: npm install
+
+      - name: Install fixed API dependencies
+        working-directory: fixed-api
+        run: npm install
+
+      - name: Check Python formatting
+        run: black --check scripts tests
+
+      - name: Start vulnerable API
+        working-directory: vulnerable-api
+        run: |
+          node app.js > ../reports/vulnerable-api.log 2>&1 &
+
+      - name: Start fixed API
+        working-directory: fixed-api
+        run: |
+          node app.js > ../reports/fixed-api.log 2>&1 &
+
+      - name: Wait for APIs
+        run: python3 scripts/wait_for_apis.py
+
+      - name: Run pytest security regression tests
+        run: pytest --junitxml=reports/pytest-results.xml
+
+      - name: Run Semgrep SAST
+        run: ./scripts/run_semgrep_scan.sh
+
+      - name: Run secrets scan
+        run: ./scripts/run_secrets_scan.sh
+
+      - name: Run dependency audit — vulnerable API
+        working-directory: vulnerable-api
+        run: npm audit --json > ../scans/vulnerable-npm-audit.json || true
+
+      - name: Run dependency audit — fixed API
+        working-directory: fixed-api
+        run: npm audit --json > ../scans/fixed-npm-audit.json || true
+
+      - name: Generate Semgrep summary
+        run: python3 scripts/generate_semgrep_summary.py
+
+      - name: Generate OWASP mapping report
+        run: python3 scripts/generate_owasp_report.py
+
+      - name: Generate prioritised findings report
+        run: python3 scripts/prioritize_findings.py
+
+      - name: Generate SCA summary
+        run: python3 scripts/generate_sca_summary.py
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-lab-reports
+          path: reports/

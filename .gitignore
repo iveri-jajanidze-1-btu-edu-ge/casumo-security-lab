@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+*.log
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.cache/
+.venv/
+.DS_Store

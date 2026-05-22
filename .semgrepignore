@@ -1,0 +1,7 @@
+node_modules/
+package-lock.json
+reports/
+scans/
+.git/
+.pytest_cache/
+__pycache__/
